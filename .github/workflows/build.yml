@@ -76,44 +76,25 @@ jobs:
           cp -r "$INC"/. app/libnode/include/
           ls app/libnode/bin app/libnode/include | head
 
-      # 3. Kunci tanda tangan HARUS sama di setiap build, kalau tidak APK baru gagal dipasang
-      #    sebagai update. Pilihan: secret WABOTROMA_KEYSTORE_BASE64 (+ _PASSWORD, _KEY_ALIAS, _KEY_PASSWORD),
-      #    atau keystore tetap di repo (keystore/wabotroma.jks) yang dibuat otomatis SEKALI.
-      - name: Siapkan keystore penandatangan
+      # 3. KUNCI TANDA TANGAN TETAP (tertanam, tidak bergantung folder keystore/).
+      #    Sidik jari harus D28671FC...B329, kalau tidak build dibatalkan.
+      - name: Siapkan keystore penandatangan (tertanam)
         id: ks
-        env:
-          KS_B64: ${{ secrets.WABOTROMA_KEYSTORE_BASE64 }}
         run: |
           set -e
-          if [ -n "$KS_B64" ]; then
-            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/wabotroma.jks"
-            echo "path=$RUNNER_TEMP/wabotroma.jks" >> "$GITHUB_OUTPUT"
-            echo "source=secret" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          if [ ! -f keystore/wabotroma.jks ]; then
-            mkdir -p keystore
-            keytool -genkeypair -keystore keystore/wabotroma.jks -storetype PKCS12 \
-              -storepass wabotroma-repo-key -keypass wabotroma-repo-key \
-              -alias wabotroma -keyalg RSA -keysize 2048 -validity 36500 \
-              -dname "CN=Bot Roma, O=byhasstudio"
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add keystore/wabotroma.jks
-            git commit -m "Tambah keystore tetap untuk menandatangani APK"
-            git pull --rebase --autostash origin "$GITHUB_REF_NAME"
-            git push origin "HEAD:$GITHUB_REF_NAME"
-          fi
-          echo "path=$GITHUB_WORKSPACE/keystore/wabotroma.jks" >> "$GITHUB_OUTPUT"
-          echo "source=repo" >> "$GITHUB_OUTPUT"
+          echo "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" | base64 -d > "$RUNNER_TEMP/wabotroma.jks"
+          FP=$(keytool -list -keystore "$RUNNER_TEMP/wabotroma.jks" -storepass wabotroma-repo-key | grep 'SHA-256' | sed 's/.*: //')
+          echo "Sidik jari: $FP"
+          if [ "$FP" != "D2:86:71:FC:2A:C0:32:69:8C:50:80:1E:37:CA:59:06:79:7B:B0:6B:CF:2B:0A:8F:47:9B:EE:C1:8C:9C:B3:29" ]; then echo "::error::Sidik jari kunci salah. Dibatalkan."; exit 1; fi
+          echo "path=$RUNNER_TEMP/wabotroma.jks" >> "$GITHUB_OUTPUT"
 
       # 4. Build APK
       - name: Build APK
         env:
           WABOTROMA_KEYSTORE: ${{ steps.ks.outputs.path }}
-          WABOTROMA_KEYSTORE_PASSWORD: ${{ steps.ks.outputs.source == 'secret' && secrets.WABOTROMA_KEYSTORE_PASSWORD || 'wabotroma-repo-key' }}
-          WABOTROMA_KEY_ALIAS: ${{ steps.ks.outputs.source == 'secret' && secrets.WABOTROMA_KEY_ALIAS || 'wabotroma' }}
-          WABOTROMA_KEY_PASSWORD: ${{ steps.ks.outputs.source == 'secret' && secrets.WABOTROMA_KEY_PASSWORD || 'wabotroma-repo-key' }}
+          WABOTROMA_KEYSTORE_PASSWORD: wabotroma-repo-key
+          WABOTROMA_KEY_ALIAS: wabotroma
+          WABOTROMA_KEY_PASSWORD: wabotroma-repo-key
         run: gradle assembleDebug -PbuildNumber=${{ github.run_number }} --no-daemon
       - uses: actions/upload-artifact@v4
         with:
