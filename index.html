@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JavaScript</title>
+<style>
+html,body{margin:0;height:100%;background:#0b0d1a;color:#fff;font-family:system-ui,sans-serif}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#r{font-size:14px;opacity:.7;margin-bottom:14px;display:none}
+button{display:none;border:0;border-radius:18px;background:#25d366;color:#fff;font-size:15px;padding:10px 22px}
+</style></head><body>
+<div id="r"></div><button id="b" onclick="run()">Tampilkan lagi</button>
+<script>
+var k='alert',t='Tidak ada pesan.';
+try{var q=new URLSearchParams(location.hash.slice(1));k=q.get('k')||'alert';var s=(q.get('t')||'').replace(/-/g,'+').replace(/_/g,'/');
+if(s){t=new TextDecoder().decode(Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)}))}}catch(e){}
+function run(){var r=document.getElementById('r'),v,txt;
+if(k==='confirm'){v=confirm(t);txt='Hasil: '+(v?'OK':'Batal')}
+else if(k==='prompt'){v=prompt(t);txt=v===null?'Dibatalkan':'Jawaban: '+v}
+else{alert(t);txt='Ditutup'}
+r.textContent=txt;r.style.display='block';document.getElementById('b').style.display='inline-block'}
+setTimeout(run,300);
+</script></body></html>
